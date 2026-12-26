@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --bg-canvas: #F6F1E7;
+  --bg-surface: #FCF9F2;
+  --bg-elevated: #FFFFFF;
+  --bg-subtle: #EFE8DA;
+  --border-hairline: #D8CEBE;
+  --border-strong: #B8AA95;
+  --text-primary: #1E1B18;
+  --text-secondary: #5E554B;
+  --text-muted: #8A7F72;
+  --accent-primary: #234236;
+  --accent-primary-hover: #172E25;
+  --on-accent-primary: #FCF9F2;
+  --accent-primary-soft: rgba(35, 66, 54, 0.10);
+  --accent-navy: #2B4C7E;
+  --accent-navy-soft: rgba(43, 76, 126, 0.12);
+  --accent-brass: #9C7832;
+  --accent-brass-soft: rgba(156, 120, 50, 0.14);
+  --accent-crimson: #8E2A23;
+  --accent-crimson-soft: rgba(142, 42, 35, 0.10);
+  --accent-sage: #2E604A;
+  --accent-sage-soft: rgba(46, 96, 74, 0.12);
+  --shadow-ledger: 0 1px 3px rgba(30, 27, 24, 0.06);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg-canvas: #151311;
+  --bg-surface: #1E1B18;
+  --bg-elevated: #25211D;
+  --bg-subtle: #2A2520;
+  --border-hairline: #38322C;
+  --border-strong: #52493F;
+  --text-primary: #EFE9DF;
+  --text-secondary: #B5AA9C;
+  --text-muted: #877D70;
+  --accent-primary: #C6A15B;
+  --accent-primary-hover: #D6B471;
+  --on-accent-primary: #161310;
+  --accent-primary-soft: rgba(198, 161, 91, 0.15);
+  --accent-navy: #7398CC;
+  --accent-navy-soft: rgba(115, 152, 204, 0.16);
+  --accent-brass: #D4AC5F;
+  --accent-brass-soft: rgba(212, 172, 95, 0.16);
+  --accent-crimson: #D45E53;
+  --accent-crimson-soft: rgba(212, 94, 83, 0.16);
+  --accent-sage: #63A687;
+  --accent-sage-soft: rgba(99, 166, 135, 0.16);
+  --shadow-ledger: 0 2px 6px rgba(0, 0, 0, 0.28);
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-subtle: var(--bg-subtle);
+  --color-hairline: var(--border-hairline);
+  --color-strong: var(--border-strong);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-accent: var(--accent-primary);
+  --color-accent-hover: var(--accent-primary-hover);
+  --color-on-accent: var(--on-accent-primary);
+  --color-accent-soft: var(--accent-primary-soft);
+  --color-navy: var(--accent-navy);
+  --color-navy-soft: var(--accent-navy-soft);
+  --color-brass: var(--accent-brass);
+  --color-brass-soft: var(--accent-brass-soft);
+  --color-crimson: var(--accent-crimson);
+  --color-crimson-soft: var(--accent-crimson-soft);
+  --color-sage: var(--accent-sage);
+  --color-sage-soft: var(--accent-sage-soft);
+
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-body: 'Lora', Georgia, serif;
+  --font-ui: 'Plus Jakarta Sans', 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono-ledger: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  ::selection {
+    background-color: var(--accent-primary-soft);
+    color: var(--text-primary);
+  }
+}
+
+.ledger-shadow {
+  box-shadow: var(--shadow-ledger);
+}
+
+.ledger-double-border {
+  border-bottom: 4px double var(--border-strong);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

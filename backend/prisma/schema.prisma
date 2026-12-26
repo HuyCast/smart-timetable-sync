@@ -1,0 +1,297 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  timezone  String   @default("Asia/Ho_Chi_Minh")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  universityConnection UniversityConnection?
+  googleConnection     GoogleConnection?
+  courses              Course[]
+  timetableSessions    TimetableSession[]
+  calendarMappings     CalendarEventMapping[]
+  externalEvents       ExternalCalendarEvent[]
+  personalActivities   PersonalActivity[]
+  conflicts            Conflict[]
+  syncLogs             SyncLog[]
+  changeLogs           TimetableChangeLog[]
+  notifications        Notification[]
+  settings             UserSettings?
+}
+
+model UniversityConnection {
+  id                    String    @id @default(cuid())
+  userId                String    @unique
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  portalUrl             String    @default("https://sv.nctu.edu.vn")
+  apiBaseUrl            String    @default("https://api.nctu.edu.vn/mydnc")
+  studentCode           String?
+  studentName           String?
+  encryptedAccessToken  String?
+  encryptedRefreshToken String?
+  tokenExpiresAt        DateTime?
+  connectionStatus      String    @default("disconnected")
+  lastEtag              String?
+  lastPayloadHash       String?
+  lastSuccessfulFetch   DateTime?
+  lastError             String?
+  pollingIntervalSec    Int       @default(90)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+}
+
+model GoogleConnection {
+  id                    String    @id @default(cuid())
+  userId                String    @unique
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  googleEmail           String?
+  encryptedAccessToken  String?
+  encryptedRefreshToken String?
+  tokenExpiresAt        DateTime?
+  selectedCalendarId    String?
+  selectedCalendarName  String?
+  syncChannelId         String?
+  syncResourceId        String?
+  syncChannelExpiry     DateTime?
+  connectionStatus      String    @default("disconnected")
+  autoSyncEnabled       Boolean   @default(true)
+  previewBeforeSync     Boolean   @default(false)
+  reminderMinutes       Int       @default(30)
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+}
+
+model Course {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseCode   String
+  courseName   String
+  courseNameEn String?
+  classCode    String
+  semester     String?
+  academicYear String?
+  credits      Int?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions TimetableSession[]
+
+  @@unique([userId, classCode])
+}
+
+model TimetableSession {
+  id                  String   @id @default(cuid())
+  userId              String
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courseId            String?
+  course              Course?  @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  universitySessionId String
+  source              String   @default("ems")
+  title               String
+  subjectName         String
+  classCode           String
+  classGroup          String?
+  lecturer            String?
+  lecturerEmail       String?
+  room                String?
+  building            String?
+  campus              String?
+  sessionType         String?
+  startAt             DateTime
+  endAt               DateTime
+  weekday             Int?
+  startPeriod         Int?
+  endPeriod           Int?
+  periodLabel         String?
+  weekPattern         String?
+  status              String   @default("active")
+  cancelReason        String?
+  isExam              Boolean  @default(false)
+  sourceHash          String
+  rawPayloadJson      String?
+  lastSeenAt          DateTime @default(now())
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  calendarMapping CalendarEventMapping?
+
+  @@unique([userId, universitySessionId])
+  @@index([userId, startAt, endAt])
+}
+
+model CalendarEventMapping {
+  id                 String           @id @default(cuid())
+  userId             String
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  timetableSessionId String           @unique
+  timetableSession   TimetableSession @relation(fields: [timetableSessionId], references: [id], onDelete: Cascade)
+  googleEventId      String
+  calendarId         String
+  syncStatus         String           @default("synced")
+  lastSyncedHash     String
+  lastSyncedAt       DateTime         @default(now())
+  errorMessage       String?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@index([userId, calendarId, googleEventId])
+}
+
+model ExternalCalendarEvent {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  calendarId    String
+  googleEventId String
+  title         String
+  description   String?
+  location      String?
+  startAt       DateTime
+  endAt         DateTime
+  status        String   @default("confirmed")
+  isAllDay      Boolean  @default(false)
+  updatedAt     DateTime @updatedAt
+
+  @@unique([userId, calendarId, googleEventId])
+  @@index([userId, startAt, endAt])
+}
+
+model PersonalActivity {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title           String
+  category        String    @default("Personal")
+  description     String?
+  startTime       String
+  endTime         String
+  startDate       DateTime
+  endDate         DateTime?
+  daysOfWeek      String    @default("[]")
+  recurrenceRule  String    @default("WEEKLY")
+  flexibility     String    @default("FLEXIBLE")
+  priority        String    @default("MEDIUM")
+  bufferBeforeMin Int       @default(0)
+  bufferAfterMin  Int       @default(0)
+  notifyBeforeMin Int       @default(15)
+  color           String    @default("#6366f1")
+  isActive        Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  overrides PersonalActivityOverride[]
+
+  @@index([userId, isActive])
+}
+
+model PersonalActivityOverride {
+  id           String           @id @default(cuid())
+  activityId   String
+  activity     PersonalActivity @relation(fields: [activityId], references: [id], onDelete: Cascade)
+  originalDate String
+  newStartAt   DateTime?
+  newEndAt     DateTime?
+  isSkipped    Boolean          @default(false)
+  createdAt    DateTime         @default(now())
+
+  @@unique([activityId, originalDate])
+}
+
+model Conflict {
+  id              String    @id @default(cuid())
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  eventAType      String
+  eventAId        String
+  eventATitle     String
+  eventAStart     DateTime
+  eventAEnd       DateTime
+  eventBType      String
+  eventBId        String
+  eventBTitle     String
+  eventBStart     DateTime
+  eventBEnd       DateTime
+  overlapMinutes  Int
+  severity        String    @default("HIGH")
+  triggerReason   String
+  suggestionsJson String    @default("[]")
+  status          String    @default("OPEN")
+  resolutionNote  String?
+  detectedAt      DateTime  @default(now())
+  resolvedAt      DateTime?
+
+  @@index([userId, status])
+}
+
+model SyncLog {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  syncType          String
+  status            String
+  createdCount      Int      @default(0)
+  updatedCount      Int      @default(0)
+  cancelledCount    Int      @default(0)
+  conflictsDetected Int      @default(0)
+  errorMessage      String?
+  detailsJson       String?
+  createdAt         DateTime @default(now())
+
+  @@index([userId, createdAt])
+}
+
+model TimetableChangeLog {
+  id                  String   @id @default(cuid())
+  userId              String
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  timetableSessionId  String?
+  universitySessionId String
+  courseTitle         String
+  changeType          String
+  fieldName           String?
+  oldValue            String?
+  newValue            String?
+  summary             String
+  detectedAt          DateTime @default(now())
+
+  @@index([userId, detectedAt])
+}
+
+model Notification {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type         String
+  title        String
+  message      String
+  metadataJson String?
+  isRead       Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@index([userId, isRead, createdAt])
+}
+
+model UserSettings {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  preferredStartHour   Int      @default(7)
+  preferredEndHour     Int      @default(22)
+  minBreakMinutes      Int      @default(15)
+  travelBufferMinutes  Int      @default(15)
+  emailNotifications   Boolean  @default(false)
+  browserNotifications Boolean  @default(true)
+  theme                String   @default("dark")
+  updatedAt            DateTime @updatedAt
+}
